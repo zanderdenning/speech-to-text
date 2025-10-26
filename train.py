@@ -7,12 +7,10 @@ import torchaudio
 from torch import Tensor
 from torch.utils.data import Dataset
 import math
-from rich.progress import track, Progress
+from rich.progress import track
 import argparse
 import matplotlib.pyplot as plt
 import numpy as np
-from concurrent.futures import ProcessPoolExecutor, as_completed
-from typing import Generator, Callable
 import os
 import warnings
 from functools import lru_cache
@@ -111,13 +109,22 @@ class CachedDataset(Dataset):
  
 
 # dataset_train = list(filtered_samples(filter_chars, TRAINING_SAMPLES, torchaudio.datasets.CMUARCTIC("./data", download=True)))
-dataset_train = CachedDataset(torchaudio.datasets.SPEECHCOMMANDS("./data", subset="training", download=True), "cache/sc/train")
 # dataset_train = list(filtered_samples(filter_chars, TRAINING_SAMPLES, torchaudio.datasets.LIBRISPEECH("./data", url="train-clean-100", download=True)))
-# print(len(dataset_train))
 # dataset_test = list(filtered_samples(filter_chars, TEST_SAMPLES, torchaudio.datasets.LIBRISPEECH("./data", url="test-clean", download=True)))
 # dataset_test = torchaudio.datasets.LIBRISPEECH("./data", url="test-clean", download=True)
+
+# dataset_train = load_dataset("mozilla-foundation/common_voice_17_0", "en", split="train", streaming=True, trust_remote_code=True)
+# print([s["sentence"] for s in dataset_train.take(1)])
+# print(dataset_train.info)
+# print(next(iter(dataset_train.shuffle()(1000000)))["sentence"])
+# dataset_train_meta = load_dataset_builder("mozilla-foundation/common_voice_17_0", "en")
+# print(dir(dataset_train_meta))
+# print(dataset_train_meta)
+
+# exit()
+
+dataset_train = CachedDataset(torchaudio.datasets.SPEECHCOMMANDS("./data", subset="training", download=True), "cache/sc/train")
 dataset_test = CachedDataset(torchaudio.datasets.SPEECHCOMMANDS("./data", subset="testing", download=True), "cache/sc/test")
-# print(len(dataset_test))
 
 dataset_train_size = len(dataset_train)
 dataset_test_size = len(dataset_test)
